@@ -3,9 +3,9 @@
 [tweet at azan time]http://blog.joeandrieu.com/2012/01/30/the-worlds-simplest-autotweeter-in-node-js/
 Adding new locations manually:- add json file to docs folder, insert option in index.html select dropdown(desktop & mobi).
 
-TODO:
-remove progress bar and all its related code (this was always pointless)
-generate installer using src files
+TODO: remove progress bar and all its related code (this was always pointless)
+todo: remove mobile page, make main page mobile responsive
+todo: rewrite app in react (optionally rewrite in ts)
 */
 // Handle Azan Options on load
 if(supports_audio){
@@ -19,37 +19,22 @@ if(supports_audio){
             $("#volbox").val(Math.round(localStorage.volume*100)); // desktop azan volume
             $("#volume").val(Math.round(localStorage.volume*100));
         }
-	
+
 		if(azan_on) $("#azantoggle").children().eq(1).addClass("active"); // desktop azan toggle
 		else $("#azantoggle").children().eq(0).addClass("active");
-		
+
 		if(blink_on) $("#blinkbtns").children().eq(1).addClass("active"); // desktop blink toggle
 		else $("#blinkbtns").children().eq(0).addClass("active");
 
 		$('.hijriopts').eq(hijrioffset*1+2).attr('selected', true); // desktop hijri options
-
-		if(nwapp){
-			$(".modal-body").append( $("#apptpl").html() );
-			if(notify_on) $("#notifbtns").children().eq(1).addClass("active"); // app notifications toggle
-			else $("#notifbtns").children().eq(0).addClass("active");
-
-			if(startup_on) $("#startupbtns").children().eq(1).addClass("active"); // app startup toggle
-			else $("#startupbtns").children().eq(0).addClass("active");
-
-			/*if(update_on) $("#updatebtns").children().eq(1).addClass("active"); // app update toggle
-			else $("#updatebtns").children().eq(0).addClass("active");*/
-		}
 	}
 }else{
 	$("#azanoptions").hide(); // hide mobile azan options
 	$("#optionlink").parent().hide().prev().hide(); // disable desktop azan options
 }
 
-if(!localhtml) {
-	$(".modal-body").prepend( $("#locationtpl").html() );
-	$("#selectloc option").filter(function(){return this.value==city;}).attr("selected", true); // set current city
-	$("#loggedcity").html("<strong>"+ucfirst(city)+"</strong> times");
-}
+$("#selectloc option").filter(function(){return this.value==city;}).attr("selected", true); // set current city
+$("#loggedcity").html("<strong>"+ucfirst(city)+"</strong> times");
 
 // Print current time, updates every second
 var now, blinkID=null, notmain=false;
@@ -90,7 +75,7 @@ function table(navigated) {
 	// Reset classes on each repeat
 	if(mobileweb) $("#2 li, #3 li:eq(0)").removeClass("ui-btn-up-f").addClass("ui-btn-up-e");
 	else $("td").removeClass("redcell");
-	
+
 	// For 5 days
 	for (var j = 0; j < 5; j++) {
 		if(mobileweb) document.getElementById(j).children[0].children[0].children[0].children[0].innerHTML=custdate.getDate()+" "+m_names[custdate.getMonth()];
@@ -116,7 +101,7 @@ function table(navigated) {
 					if (praytime > now) { // if prayer time is after now()
 						$("#"+j+" li:eq("+i+")").removeClass("ui-btn-up-e").addClass("ui-btn-up-f");
 						diff = (praytime-now)/1000; // Difference in seconds
-	
+
 						if(diff>=60){ // if difference is 1 minute or more
 							azantext = ["Coming Up:", ucfirst(index)+" is at "+hr12(object[index]), " ("+ timeremain(diff) +" from now)."];
 							for (var k = 0; k < azantext.length; k++) {
@@ -150,14 +135,14 @@ function table(navigated) {
 						var nexsubah=jsonstr[custdate.getMonth()][custdate.getDate()]["subah"];
 						praytime.setDate(praytime.getDate()+1);
 						praytime.setHours(nexsubah.split(":")[0]);praytime.setMinutes(nexsubah.split(":")[1]);
-						
+
 						diff = (praytime - now)/1000; // tomorrow's subah minus now(), in seconds
 						azantext = ["Coming Up:", "Subah is at "+hr12(nexsubah)+" tomorrow.", " ("+ timeremain(diff) + " from now)."];
 						for (var k = 0; k < azantext.length; k++) {
 							next.children[k].innerHTML = azantext[k];
 						}
 						title.innerHTML="Azan: "+azantext[1]+azantext[2];
-	
+
 						custdate.setDate(custdate.getDate()-1);
 						done=true;
 					}
@@ -176,64 +161,26 @@ function table(navigated) {
 							azantext = ucfirst(index)+" is at "+hr12(object[index])+"\n("+ timeremain(diff) +" from now).";
 							$("#next").html("Coming up: " + azantext.replace("\n", " "));
 							$("#title").html("Azan: " + azantext.replace("\n", " "));
-							if(nwapp){
-								tray.tooltip= "Azan: " + azantext;
-								$("#titlebar").html("Azan: " + azantext.replace("\n", " "));
-								if(notify_on && Math.round(diff/60)==20) {
-									var notifName = new Notification("Reminder", { 
-										body: azantext.replace("\n", " "),
-										icon: '/img/icon.png'
-									});
-									setTimeout(function() {
-										notifName.close();
-									}, 5000);
-								}
-							}
-	
+
 							if(Math.round(diff/60)==1 && supports_audio && azan_on && i!=2){ // prep azan
-								if (nwapp) {
-									ifloggedin(function() {
-										if(audio.readyState!=4) audio.load();
-										else audio.currentTime = 0;
-									});
-								}else{
-									if(audio.readyState!=4) audio.load();
-									else audio.currentTime = 0;
-								}
+								if(audio.readyState!=4) audio.load();
+								else audio.currentTime = 0;
 							}
-							
+
 							// If prayer is in 20 minutes
 							if(diff <1200 && blinkID===null){
 								$("#next").addClass("blink");
 								$("#bar").parent().addClass("progress-danger");
 								if(blink_on) startblink();
 							}
-							
+
 						}else{ // if difference is less than 1 minute
 							azantext = "It's time for "+ucfirst(index)+" prayer.";
 							$("#title,#next").html("Azan: "+ azantext);
-							if(nwapp){
-								tray.tooltip = "Azan: "+ azantext;
-								$("#titlebar").html("Azan: " + azantext);
-								if(notify_on && i!=2) {
-									var notifName = new Notification("Azan", { 
-										body: azantext +"\nTime to go and pray.",
-										icon: '/img/icon.png'
-									});
-									setTimeout(function() {
-										notifName.close();
-									}, 5000);
-								}
-								
-							}
 							if(supports_audio && azan_on && i!=2 && audio.paused) { // Play Azan audio
-								if (nwapp){
-									ifloggedin(function() {
-										audio.play();
-									});
-								}else audio.play();
+								audio.play();
 							}
-							
+
 							clearBlink();
 							$("#next").removeClass("blink");
 							$("#bar").parent().removeClass("progress-danger");
@@ -253,16 +200,12 @@ function table(navigated) {
 						praytime.setDate(praytime.getDate()+1);
 						var nexsubah=jsonstr[praytime.getMonth()][praytime.getDate()]["subah"];
 						praytime.setHours(nexsubah.split(":")[0]);praytime.setMinutes(nexsubah.split(":")[1]);
-	
+
 						diff = (praytime - now)/1000; // tomorrow's subah minus now(), in seconds
 						azantext = "Subah is at "+hr12(nexsubah)+" tomorrow"+"\n("+ timeremain(diff) +" from now).";
 						$("#next").html("Coming up: "+ azantext.replace("\n", " "));
 						$("#title").html("Azan: "+ azantext.replace("\n", " "));
-						if(nwapp) {
-							tray.tooltip = "Azan: "+ azantext;
-							$("#titlebar").html("Azan: " + azantext.replace("\n", " "));
-						}
-	
+
 						if (!notmain){ // Calculate Progress Bar
 							var prevprayer=new Date(); // Time of previous prayer
 							prevprayer.setHours(hr24(document.getElementById(2).children[6].innerHTML)[0]);
@@ -272,7 +215,7 @@ function table(navigated) {
 						}
 						done=true;
 					}
-					
+
 					// Print Hijri Date
 					if(done) $("#hijri").html(writeIslamicDate(hijrioffset, hijri_date));
 
@@ -283,73 +226,9 @@ function table(navigated) {
 		custdate.setDate(custdate.getDate()+1); //next day
 	}
 }
-$("body").on('click', function(e) { 
-	if( e.which == 2 ) e.preventDefault();
+$("body").on('auxclick mousedown', function(e) {
+	if( e.which === 2 ) e.preventDefault();
 });
-
-
-if(nwapp) {
-	// CSS modifications
-	$("body").css("-webkit-user-select","none").prepend($("#titlebar-tpl").html());
-	$("#content,#loggedcity").css("cursor", "default");
-	$(".container-fluid.navbar").css("padding-top","41px");
-	window.ondragstart = function() { return false; };
-	$(window).resize(function() {
-		if(screen.availHeight <= win.height) {
-			$("#maxmap").attr('title', 'Restore');
-			$("#maximize").attr('src', 'img/restore.png');
-		} else {
-			$("#maxmap").attr('title', 'Maximize');
-			$("#maximize").attr('src', 'img/max.png');
-		}
-	});
-	$("map area").each(function() {
-		$(this).mouseover(function() {
-		    $(".pull-right a").eq($("map area").index(this)).css("opacity", 1);
-		}).mouseout(function(){
-		    $(".pull-right a").eq($("map area").index(this)).css("opacity", 0.75);
-		}).mousedown(function() {
-			$(".pull-right a").eq($("map area").index(this)).css("opacity", 0.50);
-		});
-	});
-
-	
-
-	// Notification function
-	function notifu(message, type, title, duration) {
-		type = type || "info";
-		title = title || "Azan";
-		duration = duration || "6000";
-		execFile(
-			"node_modules\\notifu-1.6\\notifu.exe",
-			[
-				'/p', title, // title
-				'/m', message, // message
-				'/t', type, // popup icon type('info' <- [default], 'warn', 'error')
-				'/i', 'i.ico', // tray icon
-				'/d', duration // duration in milliseconds(1*1000)
-			],
-			function(stdout, error, stderr){
-				console.log(stdout, error, stderr);
-			}
-		);
-	}
-
-	// Check if user is logged in, execute arg function
-	function ifloggedin(execute, elseexec) {
-		elseexec = elseexec || function() { // else default function
-			// console.log("Not logged in.");
-		};
-		execFile("cmd64.exe", ["/c", "query", "user", process.env.USERNAME], function(stdout, error, stderr) {
-			// console.log(stdout, stderr);
-			if(error.toLowerCase().indexOf("active") != -1) {
-				execute();
-			} else {
-				elseexec();
-			}
-		});
-	}
-}
 
 // Load main page
 function indexpage() {
@@ -374,16 +253,15 @@ function pdfpage() {
 		$("#pdflink").parent().addClass('active');
 		notmain=true;
 		pdftable(now.getMonth());
-	
+
 		$("#monthoption option").filter(function(){return this.value==now.getMonth();}).attr("selected", true);
 		$('#qiblahpop').popover({
 			html: true,
 			title: "Qiblah: 296.7<sup>o</sup>",
-			content: nwapp?"<img src='img/qiblah.png'>":"<a href='http://www.qiblaway.com/qibla-direction-colombo-sri-lanka/' target='_blank'><img src='img/qiblah.png'></a>",
+			content: "<img src='img/qiblah.png'>",
 			placement: "bottom"
 		});
-	
-		if(nwapp) $("p").last().css("color", "lightgrey");
+
 		$(".copyrt-yr").text(new Date().getFullYear());
 	});
 	$("#content").fadeIn(500);
@@ -415,7 +293,7 @@ function pdftable(month) {
 			samechk[i-1] = $(cell).html() == rowabove.eq(i).html();
 			i++;
 		}
-		
+
 		// Merge duplicate rows
 		if(samechk.every(Boolean)){
 			if($(row).hasClass("success")) $(row).prev()[0].className = "success";
@@ -442,7 +320,6 @@ function hijripage() {
 		notmain=true;
 		hijritable(now.getMonth());
 		$("#hijrioption option").filter(function(){return this.value==now.getMonth();}).attr("selected", true);
-		if(nwapp) $("p").last().css("color", "lightgrey");
 		$(".copyrt-yr").text(new Date().getFullYear());
 	});
 	$("#content").fadeIn(500);
@@ -462,7 +339,7 @@ function hijritable(month) {
 
 	document.getElementById("month").innerHTML = e_names[custdate.getMonth()]+" "+custdate.getFullYear();
 	document.getElementsByClassName("bluecell")[0].innerHTML = e_names[custdate.getMonth()];
-	
+
 	var tblzero_cell = document.getElementById("tblegend").insertCell(-1);
 	tblzero_cell.className = cellcolor;
 	tblzero_cell.innerHTML = a_names[thisarabmonth[6]];
@@ -499,7 +376,7 @@ function hijritable(month) {
 		spanA.innerHTML = iDate[5];
 		spanA.setAttribute("title", a_names[iDate[6]]);
 		cell.appendChild(spanA);
-		
+
 		if((custdate.getDate() == now.getDate()) && (custdate.getMonth() == now.getMonth())) { // if today
 			spanE.style.color = "red";
 			spanA.style.color = "red";
@@ -512,7 +389,7 @@ function hijritable(month) {
 		//next day
 		custdate.setDate(custdate.getDate()+1);
 	}while(custdate.getMonth() == month);
-	
+
 	$(".greencell, .yellowcell, .bluecell").css("white-space", "nowrap");
 }
 
@@ -615,8 +492,6 @@ function timeremain(difference) {
 	}
 
 	var and = (hr!=0 && min!=0)?" and ":"";
-	
+
 	return hrval+and+minval;
 }
-//console.log("testing "+jsonstr[5][25]["asr"], "june 25 asr");
-//console.log("still testing "+Date.parse(now)+"	"+now.getTime());

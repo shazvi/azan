@@ -1,5 +1,5 @@
 .table td,.table th {
-   text-align: center;   
+   text-align: center;
 }
 
 .redcell{
@@ -42,7 +42,7 @@
 }
 
 body{
-	background: url('../img/nwback.jpg') no-repeat center center fixed; 
+	background: url('../img/nwback.jpg') no-repeat center center fixed;
     background-size: cover;
 }
 
@@ -110,8 +110,3 @@ body{
     color: brown;
     text-align: right;
 }
-
-.titlebar-btns area {
-    cursor: default;
-}
-

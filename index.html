@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 	<title id="title">Azan</title>
 	<!-- Mobile Redirect -->
     <script type="text/javascript">
-    if (navigator.userAgent.match(/(iPhone|iPod|BlackBerry|Android.*Mobile|BB10.*Mobile|webOS|Windows CE|IEMobile|Opera Mini|Opera Mobi|HTC|LG-|LGE|SAMSUNG|Samsung|SEC-SGH|Symbian|Nokia|PlayStation|PLAYSTATION|Nintendo DSi)/i) && location.search!="?nord")
-    	location.replace("http://azan.shazvi.com/mobi");
+    if (navigator.userAgent.match(/(iPhone|iPod|BlackBerry|Android.*Mobile|BB10.*Mobile|webOS|Windows CE|IEMobile|Opera Mini|Opera Mobi|HTC|LG-|LGE|SAMSUNG|Samsung|SEC-SGH|Symbian|Nokia|PlayStation|PLAYSTATION|Nintendo DSi)/i) && location.search!=="?nord")
+    	location.replace("/mobi");
     </script>
 	<!-- Libraries -->
 	<script src="js/jquery-1.8.2.js" type="text/javascript"></script>
@@ -17,27 +17,9 @@
 	<!-- Miscellaneous -->
     <script src="js/init.js" type="text/javascript"></script>
     <script type="text/javascript" src="docs/colombo.jsonp"></script>
-	<link id="favicon" rel="icon" type="image/png" href="img/icon.png"/>
+	<link id="favicon" rel="icon" href="favicon.ico"/>
 </head>
 <body draggable="false">
-    <script type="text/x-template" id="titlebar-tpl">
-    <div class="navbar navbar-inverse navbar-fixed-top" style="position:fixed;">
-        <div class="navbar-inner" style="-webkit-app-region:drag; padding:0px;">
-            <div class="brand" style="padding:5px 20px; margin:5px -5px; color: lightcyan;">
-                <span id="titlebar"></span>
-            </div>
-            
-            <div class="pull-right titlebar-btns" style="-webkit-app-region:no-drag; margin:-6px 0px;">
-                <a><img src="img/min.png" usemap="minmap"></a>
-                <a><img src="img/max.png" usemap="maxmap" id="maximize" style="margin-left: -4px; margin-right: -4px;"></a>
-                <a><img src="img/x.png" usemap="xmap" style="margin-right: -8px;"></a>
-                <map name="minmap"><area shape="rect" coords="13,5,39,24" onclick="win.minimize();" title="Minimize"></map>
-                <map name="maxmap"><area shape="rect" coords="0,6,27,24" onclick="(screen.availHeight <= win.height)?win.unmaximize():win.maximize();" title="Maximize" id="maxmap"></map>
-                <map name="xmap"><area shape="rect" coords="0,5,46,24" onclick="win.close();" title="Close"></map>
-            </div>
-        </div>
-    </div>
-    </script>
     <div class="container-fluid navbar">
 		<div class="navbar-inner">
 			<img class="brand" alt="logo" src="img/logo.png" style="padding: 5px 5px; margin:0 0 0 -20px;">
@@ -61,7 +43,7 @@
                 <h3 id="date"></h3>
 				<h3 id="hijri"></h3>
 			</div>
-	
+
 			<div class="container span8">
 				<table class="table table-bordered table-hover" id="table">
 					<thead>
@@ -85,17 +67,17 @@
 						</tr>
 					</tbody>
 				</table>
-				
+
 				<div class="progress progress-striped">
 					<div class="bar" id="bar" style=""></div>
 				</div>
 				<p id="next" style="font-weight: bold;"></p>
 			</div>
 		</div>
-		
+
 		<p id="footer">Copyright &#169; <span class="copyrt-yr">2014</span> Shazvi Ahmed</p>
 	</script>
-	
+
 	<script type="text/x-template" id="pdf-tpl">
 		<h3 id="month" style="text-align:center;"></h3>
 
@@ -128,7 +110,7 @@
                 </table>
             </div>
         </div>
-        
+
         <p style="text-align:center; color: lightgrey;">Copyright &#169; <span class="copyrt-yr">2014</span> Shazvi Ahmed</p>
 	</script>
 
@@ -177,8 +159,8 @@
                 <div style="color:white;" id="hijrioutput"></div>
             </div>
         </div>
-        
-        
+
+
         <p style="text-align:center; color: lightgrey;">Copyright &#169; <span class="copyrt-yr">2014</span> Shazvi Ahmed</p>
     </script>
 
@@ -196,17 +178,15 @@
             		<input type="number" id="volbox" min="0" max="100" value="50" onchange="otheraudio.volume=(this.value)/100; fajraudio.volume=(this.value)/100; $('#volume').val(this.value); localStorage.volume=(this.value)/100;" style="width:50px;"/><br/>
         		</div>
         	</div><br/>
-            <script type="text/x-template" id="locationtpl">
-                <div class="row-fluid">
-                    <div class="span4">Choose Location:</div>
-                    <div class="span8">
-                        <select id="selectloc" onchange="citychange(this.value);">
-                            <option value="colombo">Colombo</option>
-                            <option value="madrid">Madrid(testing fake city)</option>
-                        </select>
-                    </div>
-                </div><br/>
-            </script>
+            <div class="row-fluid">
+                <div class="span4">Choose Location:</div>
+                <div class="span8">
+                    <select id="selectloc" onchange="citychange(this.value);">
+                        <option value="colombo">Colombo</option>
+                        <option value="madrid">Madrid(testing fake city)</option>
+                    </select>
+                </div>
+            </div><br/>
         	<div class="row-fluid">
         		<div class="span4">Azan Play/Pause:</div>
         		<div class="span8">
@@ -259,28 +239,6 @@
             <a href="#" class="btn btn-primary" data-dismiss="modal" aria-hidden="true">Done</a>
         </div>
     </div>
-    <script type="text/x-template" id="apptpl">
-        <br/>
-        <div class="row-fluid">
-            <div class="span4">Notification Toggle:</div>
-            <div class="span8">
-                <div id="notifbtns" class="btn-group" data-toggle="buttons-radio">
-                    <button class="btn" onclick="notify_on=false; localStorage.notification='false';">Off</button>
-                    <button class="btn" onclick="notify_on=true; localStorage.notification='true';">On</button>
-                </div>
-            </div>
-        </div>
-        <br/>
-        <div class="row-fluid">
-            <div class="span4">Startup Toggle:</div>
-            <div class="span8">
-                <div id="startupbtns" class="btn-group" data-toggle="buttons-radio">
-                    <button class="btn" onclick="startup_on=false; if(fs.existsSync(startup_path)) fs.unlinkSync(startup_path);">Off</button>
-                    <button class="btn" onclick="startup_on=true; fs.createReadStream('node_modules/Azan Startup.lnk').pipe(fs.createWriteStream(startup_path));">On</button>
-                </div>
-            </div>
-        </div>
-    </script>
     <script src="js/azan.js" type="text/javascript"></script>
 </body>
 </html>

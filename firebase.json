@@ -1,0 +1,11 @@
+{
+  "hosting": {
+  	"site": "azan-63fd5",
+    "public": "/",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
