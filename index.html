@@ -174,8 +174,8 @@
         	<div class="row-fluid">
         		<div class="span4">Azan Volume:</div>
         		<div class="span8">
-        			<input type="range" id="volume" min="0" max="100" value="50" onchange="otheraudio.volume=(this.value)/100; fajraudio.volume=(this.value)/100; $('#volbox').val(this.value); localStorage.volume=(this.value)/100;"/>
-            		<input type="number" id="volbox" min="0" max="100" value="50" onchange="otheraudio.volume=(this.value)/100; fajraudio.volume=(this.value)/100; $('#volume').val(this.value); localStorage.volume=(this.value)/100;" style="width:50px;"/><br/>
+        			<input type="range" id="volume" min="0" max="100" value="50" onchange="otherAudio.volume=(this.value)/100; fajrAudio.volume=(this.value)/100; $('#volbox').val(this.value); localStorage.volume=(this.value)/100;"/>
+            		<input type="number" id="volbox" min="0" max="100" value="50" onchange="otherAudio.volume=(this.value)/100; fajrAudio.volume=(this.value)/100; $('#volume').val(this.value); localStorage.volume=(this.value)/100;" style="width:50px;"/><br/>
         		</div>
         	</div><br/>
             <div class="row-fluid">
@@ -191,8 +191,8 @@
         		<div class="span4">Azan Play/Pause:</div>
         		<div class="span8">
         			<div class="btn-group">
-           		 	<button class="btn" onclick="if(otheraudio.readyState==4)otheraudio.currentTime=0; otheraudio.play();" title="Play Azan"><i class="icon-play"></i></button>
-            		<button class="btn" onclick="otheraudio.pause(); fajraudio.pause();" title="Stop Azan"><i class="icon-stop"></i></button>
+           		 	<button class="btn" onclick="if(otherAudio.readyState==4)otherAudio.currentTime=0; otherAudio.play();" title="Play Azan"><i class="icon-play"></i></button>
+            		<button class="btn" onclick="otherAudio.pause(); fajrAudio.pause();" title="Stop Azan"><i class="icon-stop"></i></button>
             	</div><br/><br/>
         		</div>
         	</div>
@@ -219,9 +219,9 @@
         		<div class="span8">
         			<div>
                         <select onchange="
-                        hijrioffset=this.value-2;
+                        hijriOffset=this.value-2;
                         localStorage.hijri=this.value-2;
-                        $('#hijri').html(writeIslamicDate(hijrioffset));
+                        $('#hijri').html(writeIslamicDate(hijriOffset));
                         if(!!$('#hijritable')[0]) hijripage();
                         if(!!$('#next')[0]) indexpage();
                         ">

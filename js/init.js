@@ -1,17 +1,18 @@
 // Initialize app
-let desktopweb = false;
-let mobileweb = !!$.mobile;
+let isMobile = !!$.mobile;
+let azan_on = false;
 let blink_on = false;
-let jsonstr;
+let jsonString;
 let city = "colombo";
-let hijrioffset = 0;
-
-if(typeof $.fn.popover == "function") desktopweb = true; // if desktopweb
+let hijriOffset = 0;
+let otherAudio;
+let fajrAudio;
 
 // UpperCase First char
-function ucfirst(word) { return word.charAt(0).toUpperCase()+word.slice(1); }
+function upperCaseFirst(word) { return word.charAt(0).toUpperCase()+word.slice(1); }
 
-var supports_audio = !!document.createElement('audio').canPlayType;
+const supports_audio = !!document.createElement('audio').canPlayType;
+
 function supports_local_storage() {
     try {
         return 'localStorage' in window && window['localStorage'] !== null;
@@ -26,20 +27,20 @@ if(supports_audio){
         if(!localStorage.blink) localStorage.blink = "false";
         if(!localStorage.city) localStorage.city = "colombo";
         if(!localStorage.hijri) localStorage.hijri = "0";
-        var azan_on = localStorage.play=="true";
-        blink_on = localStorage.blink=="true";
+        azan_on = localStorage.play==="true";
+        blink_on = localStorage.blink==="true";
         city = localStorage.city;
-        hijrioffset = localStorage.hijri;
+        hijriOffset = localStorage.hijri;
     }
 
-	var otheraudio = new Audio();
-	var fajraudio = new Audio();
+	otherAudio = new Audio();
+	fajrAudio = new Audio();
 
-	if (mobileweb) { // workaround for android user gesture restriction
+	if (isMobile) { // workaround for android user gesture restriction
 		function mediaPlaybackRequiresUserGesture() {
 		  	// test if play() is ignored when not called from an input event handler
-		  	var audio = document.createElement('audio');
-		  	audio.play();
+				const audio = document.createElement('audio');
+				void audio.play();
 		  	return audio.paused;
 		}
 
@@ -52,8 +53,8 @@ if(supports_audio){
 		}
 
 		function removeBehaviorsRestrictions() {
-		  	otheraudio.load();
-				fajraudio.load();
+		  	otherAudio.load();
+				fajrAudio.load();
 		  	$(document).off('keydown', removeBehaviorsRestrictions);
 		  	$(document).off('mousedown', removeBehaviorsRestrictions);
 		  	$(document).off('touchstart', removeBehaviorsRestrictions);
@@ -62,24 +63,24 @@ if(supports_audio){
 
 		function setSource() {
             if(supports_local_storage()) {
-                otheraudio.src = '../sound/azan.mp3';
-								otheraudio.volume = localStorage.volume;
-								otheraudio.preload="none";
+                otherAudio.src = '../sound/azan.mp3';
+								otherAudio.volume = localStorage.volume;
+								otherAudio.preload="none";
 
-                fajraudio.src = '../sound/fajr_azan.mp3';
-								fajraudio.volume = localStorage.volume;
-								fajraudio.preload="none";
+                fajrAudio.src = '../sound/fajr_azan.mp3';
+								fajrAudio.volume = localStorage.volume;
+								fajrAudio.preload="none";
             }
 		}
 	} else {
         if(supports_local_storage()) {
-            otheraudio.src = 'sound/azan.mp3';
-						otheraudio.volume = localStorage.volume;
-						otheraudio.preload="none";
+            otherAudio.src = 'sound/azan.mp3';
+						otherAudio.volume = localStorage.volume;
+						otherAudio.preload="none";
 
-            fajraudio.src = 'sound/fajr_azan.mp3';
-						fajraudio.volume = localStorage.volume;
-						fajraudio.preload="none";
+            fajrAudio.src = 'sound/fajr_azan.mp3';
+						fajrAudio.volume = localStorage.volume;
+						fajrAudio.preload="none";
         }
 	}
 }
@@ -92,7 +93,7 @@ window.onerror = function(errorMsg, url, lineNumber) {
 
 // Load JSON
 $.ajaxSetup({ async: false });
-$.getJSON(mobileweb?"../docs/"+city+".json":"docs/"+city+".json", function (result,status,xhr) {
-	jsonstr = result;
+$.getJSON(isMobile?"../docs/"+city+".json":"docs/"+city+".json", function (result) {
+	jsonString = result;
 });
 $.ajaxSetup({ async: true });

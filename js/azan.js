@@ -9,7 +9,7 @@ todo: rewrite app in react (optionally rewrite in ts)
 */
 // Handle Azan Options on load
 if(supports_audio){
-	if(mobileweb){
+	if(isMobile){
 		$(document).ready(function() {
 			$('#flip-1').val(azan_on+'').slider("refresh"); // mobile azan toggle
 			if (supports_local_storage()) $("#volume").val(Math.round(localStorage.volume*100)).slider("refresh"); // mobile azan volume
@@ -26,27 +26,31 @@ if(supports_audio){
 		if(blink_on) $("#blinkbtns").children().eq(1).addClass("active"); // desktop blink toggle
 		else $("#blinkbtns").children().eq(0).addClass("active");
 
-		$('.hijriopts').eq(hijrioffset*1+2).attr('selected', true); // desktop hijri options
+		$('.hijriopts').eq(hijriOffset+2).attr('selected', true); // desktop hijri options
 	}
 }else{
 	$("#azanoptions").hide(); // hide mobile azan options
 	$("#optionlink").parent().hide().prev().hide(); // disable desktop azan options
 }
 
-$("#selectloc option").filter(function(){return this.value==city;}).attr("selected", true); // set current city
-$("#loggedcity").html("<strong>"+ucfirst(city)+"</strong> times");
+$("#selectloc option").filter(function(){return this.value===city;}).attr("selected", true); // set current city
+$("#loggedcity").html("<strong>"+upperCaseFirst(city)+"</strong> times");
 
 // Print current time, updates every second
-var now, blinkID=null, notmain=false;
-var tomm = new Date(); tomm.setHours(0); tomm.setDate(tomm.getDate()+1); //var nextfridate = now.getDate() + (7 + 5 - now.getDay()) % 7; if(nextfridate == now.getDate()) nextfridate = (now.getDate()+7); var friday = new Date(); friday.setDate(nextfridate); friday.setHours(0);
-setInterval(printime,1000);
+let now;
+let blinkID = null;
+let notIndexPage = false;
+const tomorrow = new Date();
+tomorrow.setHours(0);
+tomorrow.setDate(tomorrow.getDate()+1);
+setInterval(printTime,1000);
 
-function printime() {
+function printTime() {
 	now = new Date();
-	now.setTime( now.getTime() + (now.getTimezoneOffset()*60*1000) + jsonstr["offset"] ); // Local time
+	now.setTime( now.getTime() + (now.getTimezoneOffset()*60*1000) + jsonString["offset"] ); // Local time
 	//now.setHours(now.getHours()+3);
 	//now.setMinutes(now.getMinutes()+20);
-	if(!mobileweb){
+	if(!isMobile){
 		$("#time").html(now.toLocaleTimeString());
 		$("#date").html(now.toDateString());
 	}
@@ -57,11 +61,11 @@ $(document).ready(function() {
 	$(".copyrt-yr").text(new Date().getFullYear());
 });
 $("#content").html($('#index-tpl').html());
-printime();
+printTime();
 
 ////////////////  Create table of prayer times (last 2 days, today, next 2 days)  /////////////////
 function table(navigated) {
-	var m_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	var next = document.getElementById("next");
 	var title = document.getElementById("title");
 	var done = false;
@@ -73,111 +77,115 @@ function table(navigated) {
 	if(!navigated) setTimeout(table, (60000 - now % 60000));
 
 	// Reset classes on each repeat
-	if(mobileweb) $("#2 li, #3 li:eq(0)").removeClass("ui-btn-up-f").addClass("ui-btn-up-e");
+	if(isMobile) $("#2 li, #3 li:eq(0)").removeClass("ui-btn-up-f").addClass("ui-btn-up-e");
 	else $("td").removeClass("redcell");
 
 	// For 5 days
-	for (var j = 0; j < 5; j++) {
-		if(mobileweb) document.getElementById(j).children[0].children[0].children[0].children[0].innerHTML=custdate.getDate()+" "+m_names[custdate.getMonth()];
-		else $("#"+j).children().first().html(custdate.getDate()+" "+m_names[custdate.getMonth()]);
-		object = jsonstr[custdate.getMonth()][custdate.getDate()];
-		var i = mobileweb?0:1;
+	let currentDayPrayerTimes;
+	for (let j = 0; j < 5; j++) {
+		if (isMobile) {
+			document.getElementById(j).children[0].children[0].children[0].children[0].innerHTML = custdate.getDate() + " " + monthNames[custdate.getMonth()];
+		} else {
+			$("#" + j).children().first().html(custdate.getDate() + " " + monthNames[custdate.getMonth()]);
+		}
+		currentDayPrayerTimes = jsonString[custdate.getMonth()][custdate.getDate()];
+		var i = isMobile ? 0 : 1;
 
 		// Loop through current day's prayer times
-		for(var index in object) {
-			if(mobileweb) document.getElementById(j).children[1].children[0].children[i].innerHTML = ucfirst(index)+" - "+hr12(object[index]);
-			else $("#"+j+" :eq("+i+")").html(hr12(object[index]));
+		for (const index in currentDayPrayerTimes) {
+			if (isMobile) document.getElementById(j).children[1].children[0].children[i].innerHTML = upperCaseFirst(index) + " - " + hr12(currentDayPrayerTimes[index]);
+			else $("#" + j + " :eq(" + i + ")").html(hr12(currentDayPrayerTimes[index]));
 
 			// Notify next prayer
-			if (j==2 && !done) {
-				var praytime = new Date(); // Time of next prayer
-				praytime.setHours(object[index].split(":")[0]);
-				praytime.setMinutes(object[index].split(":")[1]);
-				var audio = mobileweb?((i==0)?fajraudio:otheraudio):((i==1)?fajraudio:otheraudio);
+			if (j === 2 && !done) {
+				var prayerTime = new Date(); // Time of next prayer
+				prayerTime.setHours(currentDayPrayerTimes[index].split(":")[0]);
+				prayerTime.setMinutes(currentDayPrayerTimes[index].split(":")[1]);
+				var audio = isMobile ? ((i === 0) ? fajrAudio : otherAudio) : ((i === 1) ? fajrAudio : otherAudio);
 				var diff;
 
-				if(mobileweb) ////////////////////////////   MOBILE   /////////////////////////////
+				if (isMobile) ////////////////////////////   MOBILE   /////////////////////////////
 				{
-					if (praytime > now) { // if prayer time is after now()
-						$("#"+j+" li:eq("+i+")").removeClass("ui-btn-up-e").addClass("ui-btn-up-f");
-						diff = (praytime-now)/1000; // Difference in seconds
+					if (prayerTime > now) { // if prayer time is after now()
+						$("#" + j + " li:eq(" + i + ")").removeClass("ui-btn-up-e").addClass("ui-btn-up-f");
+						diff = (prayerTime - now) / 1000; // Difference in seconds
 
-						if(diff>=60){ // if difference is 1 minute or more
-							azantext = ["Coming Up:", ucfirst(index)+" is at "+hr12(object[index]), " ("+ timeremain(diff) +" from now)."];
+						if (diff >= 60) { // if difference is 1 minute or more
+							azantext = ["Coming Up:", upperCaseFirst(index) + " is at " + hr12(currentDayPrayerTimes[index]), " (" + timeremain(diff) + " from now)."];
 							for (var k = 0; k < azantext.length; k++) {
 								next.children[k].innerHTML = azantext[k];
 							}
-							title.innerHTML="Azan: "+azantext[1]+azantext[2];
-							if(supports_audio && azan_on && i!=1 && Math.round(diff/60)==1){ // prep azan
-								if(audio.readyState!=4) audio.load();
+							title.innerHTML = "Azan: " + azantext[1] + azantext[2];
+							if (supports_audio && azan_on && i !== 1 && Math.round(diff / 60) === 1) { // prep azan
+								if (audio.readyState !== 4) audio.load();
 								else audio.currentTime = 0;
 							}
 							// If prayer is within next 20 minutes
-							if(diff <1200){
+							if (diff < 1200) {
 								$("#next").addClass("redshade");
 							}
-						}else{ // if difference is less than 1 minute
-							azantext = ["", "It's time for "+ucfirst(index)+" prayer.", "Click here to stop Azan"];
+						} else { // if difference is less than 1 minute
+							azantext = ["", "It's time for " + upperCaseFirst(index) + " prayer.", "Click here to stop Azan"];
 							for (var k = 0; k < azantext.length; k++) {
 								next.children[k].innerHTML = azantext[k];
 							}
-							title.innerHTML="Azan: "+azantext[1];
+							title.innerHTML = "Azan: " + azantext[1];
 							// Play Azan audio
-							if(supports_audio && azan_on && i!=1 && audio.paused) audio.play();
+							if (supports_audio && azan_on && i != 1 && audio.paused) audio.play();
 							$("#next").removeClass("redshade");
 						}
-						done=true;
+						done = true;
 
-					// between Isha and 12:00(ie. nextprayer is tomorrow's Subah)
-					}else if(i==5){
+						// between Isha and 12:00(ie. nextprayer is tomorrow's Subah)
+					} else if (i == 5) {
 						$("#3 li:eq(0)").removeClass("ui-btn-up-e").addClass("ui-btn-up-f");
-						custdate.setDate(custdate.getDate()+1);
-						var nexsubah=jsonstr[custdate.getMonth()][custdate.getDate()]["subah"];
-						praytime.setDate(praytime.getDate()+1);
-						praytime.setHours(nexsubah.split(":")[0]);praytime.setMinutes(nexsubah.split(":")[1]);
+						custdate.setDate(custdate.getDate() + 1);
+						var nexsubah = jsonString[custdate.getMonth()][custdate.getDate()]["subah"];
+						prayerTime.setDate(prayerTime.getDate() + 1);
+						prayerTime.setHours(nexsubah.split(":")[0]);
+						prayerTime.setMinutes(nexsubah.split(":")[1]);
 
-						diff = (praytime - now)/1000; // tomorrow's subah minus now(), in seconds
-						azantext = ["Coming Up:", "Subah is at "+hr12(nexsubah)+" tomorrow.", " ("+ timeremain(diff) + " from now)."];
+						diff = (prayerTime - now) / 1000; // tomorrow's subah minus now(), in seconds
+						azantext = ["Coming Up:", "Subah is at " + hr12(nexsubah) + " tomorrow.", " (" + timeremain(diff) + " from now)."];
 						for (var k = 0; k < azantext.length; k++) {
 							next.children[k].innerHTML = azantext[k];
 						}
-						title.innerHTML="Azan: "+azantext[1]+azantext[2];
+						title.innerHTML = "Azan: " + azantext[1] + azantext[2];
 
-						custdate.setDate(custdate.getDate()-1);
-						done=true;
+						custdate.setDate(custdate.getDate() - 1);
+						done = true;
 					}
-				}
-				else //////////////////////////   DESKTOP   //////////////////////////////////
+				} else //////////////////////////   DESKTOP   //////////////////////////////////
 				{
 					var hijri_date = new Date();
-					if(i >= 5) { // if after maghrib
-						hijri_date.setDate(hijri_date.getDate()+1);
+					if (i >= 5) { // if after maghrib
+						hijri_date.setDate(hijri_date.getDate() + 1);
 					}
 
-					if (praytime > now) { // if prayer time is after now()
-						$("#"+j+" :eq("+i+")").addClass("redcell");
-						diff = (praytime-now)/1000; // Difference in seconds
-						if(diff>=60){ // if difference is 1 minute or more
-							azantext = ucfirst(index)+" is at "+hr12(object[index])+"\n("+ timeremain(diff) +" from now).";
+					if (prayerTime > now) { // if prayer time is after now()
+						$("#" + j + " :eq(" + i + ")").addClass("redcell");
+						diff = (prayerTime - now) / 1000; // Difference in seconds
+						if (diff >= 60) { // if difference is 1 minute or more
+							azantext = upperCaseFirst(index) + " is at " + hr12(currentDayPrayerTimes[index]) + "\n(" + timeremain(diff) + " from now).";
 							$("#next").html("Coming up: " + azantext.replace("\n", " "));
 							$("#title").html("Azan: " + azantext.replace("\n", " "));
 
-							if(Math.round(diff/60)==1 && supports_audio && azan_on && i!=2){ // prep azan
-								if(audio.readyState!=4) audio.load();
+							if (Math.round(diff / 60) == 1 && supports_audio && azan_on && i != 2) { // prep azan
+								if (audio.readyState != 4) audio.load();
 								else audio.currentTime = 0;
 							}
 
 							// If prayer is in 20 minutes
-							if(diff <1200 && blinkID===null){
+							if (diff < 1200 && blinkID === null) {
 								$("#next").addClass("blink");
 								$("#bar").parent().addClass("progress-danger");
-								if(blink_on) startblink();
+								if (blink_on) startblink();
 							}
 
-						}else{ // if difference is less than 1 minute
-							azantext = "It's time for "+ucfirst(index)+" prayer.";
-							$("#title,#next").html("Azan: "+ azantext);
-							if(supports_audio && azan_on && i!=2 && audio.paused) { // Play Azan audio
+						} else { // if difference is less than 1 minute
+							azantext = "It's time for " + upperCaseFirst(index) + " prayer.";
+							$("#title,#next").html("Azan: " + azantext);
+							if (supports_audio && azan_on && i != 2 && audio.paused) { // Play Azan audio
 								audio.play();
 							}
 
@@ -185,45 +193,46 @@ function table(navigated) {
 							$("#next").removeClass("blink");
 							$("#bar").parent().removeClass("progress-danger");
 						}
-						if (!notmain){ // Calculate Progress Bar
-							var prevprayer=new Date(); // Time of previous prayer
-							prevprayer.setHours(hr24(document.getElementById((i==1)?1:2).children[(i==1)?6:i-1].innerHTML)[0]);
-							prevprayer.setMinutes(hr24(document.getElementById((i==1)?1:2).children[(i==1)?6:i-1].innerHTML)[1]);
-							if(i==1)prevprayer.setDate(prevprayer.getDate()-1);
-							var barsize= 100-( Math.round( ( diff/ ( (praytime-prevprayer) /1000) )*100 ) );
-							$("#bar").width(barsize+"%");
+						if (!notIndexPage) { // Calculate Progress Bar
+							var prevprayer = new Date(); // Time of previous prayer
+							prevprayer.setHours(hr24(document.getElementById((i == 1) ? 1 : 2).children[(i == 1) ? 6 : i - 1].innerHTML)[0]);
+							prevprayer.setMinutes(hr24(document.getElementById((i == 1) ? 1 : 2).children[(i == 1) ? 6 : i - 1].innerHTML)[1]);
+							if (i == 1) prevprayer.setDate(prevprayer.getDate() - 1);
+							var barsize = 100 - (Math.round((diff / ((prayerTime - prevprayer) / 1000)) * 100));
+							$("#bar").width(barsize + "%");
 						}
-						done=true;
+						done = true;
 
-					}else if(i==6){ // between Isha and 12:00(ie. nextprayer is tomorrow's Subah)
+					} else if (i == 6) { // between Isha and 12:00(ie. nextprayer is tomorrow's Subah)
 						$("#3 :eq(1)").addClass("redcell");
-						praytime.setDate(praytime.getDate()+1);
-						var nexsubah=jsonstr[praytime.getMonth()][praytime.getDate()]["subah"];
-						praytime.setHours(nexsubah.split(":")[0]);praytime.setMinutes(nexsubah.split(":")[1]);
+						prayerTime.setDate(prayerTime.getDate() + 1);
+						var nexsubah = jsonString[prayerTime.getMonth()][prayerTime.getDate()]["subah"];
+						prayerTime.setHours(nexsubah.split(":")[0]);
+						prayerTime.setMinutes(nexsubah.split(":")[1]);
 
-						diff = (praytime - now)/1000; // tomorrow's subah minus now(), in seconds
-						azantext = "Subah is at "+hr12(nexsubah)+" tomorrow"+"\n("+ timeremain(diff) +" from now).";
-						$("#next").html("Coming up: "+ azantext.replace("\n", " "));
-						$("#title").html("Azan: "+ azantext.replace("\n", " "));
+						diff = (prayerTime - now) / 1000; // tomorrow's subah minus now(), in seconds
+						azantext = "Subah is at " + hr12(nexsubah) + " tomorrow" + "\n(" + timeremain(diff) + " from now).";
+						$("#next").html("Coming up: " + azantext.replace("\n", " "));
+						$("#title").html("Azan: " + azantext.replace("\n", " "));
 
-						if (!notmain){ // Calculate Progress Bar
-							var prevprayer=new Date(); // Time of previous prayer
+						if (!notIndexPage) { // Calculate Progress Bar
+							var prevprayer = new Date(); // Time of previous prayer
 							prevprayer.setHours(hr24(document.getElementById(2).children[6].innerHTML)[0]);
 							prevprayer.setMinutes(hr24(document.getElementById(2).children[6].innerHTML)[1]);
-							var barsize= 100-( Math.round( ( diff/ ( (praytime-prevprayer) /1000) )*100 ) );
-							$("#bar").width(barsize+"%");
+							var barsize = 100 - (Math.round((diff / ((prayerTime - prevprayer) / 1000)) * 100));
+							$("#bar").width(barsize + "%");
 						}
-						done=true;
+						done = true;
 					}
 
 					// Print Hijri Date
-					if(done) $("#hijri").html(writeIslamicDate(hijrioffset, hijri_date));
+					if (done) $("#hijri").html(writeIslamicDate(hijriOffset, hijri_date));
 
 				} ///////////////////////////   ENDIF   /////////////////////////////////
 			}
 			i++; // next prayer
 		}
-		custdate.setDate(custdate.getDate()+1); //next day
+		custdate.setDate(custdate.getDate() + 1); //next day
 	}
 }
 $("body").on('auxclick mousedown', function(e) {
@@ -236,9 +245,9 @@ function indexpage() {
 		$(this).html($('#index-tpl').html());
 		$('li.active').removeClass('active');
 		$("#indexlink").parent().addClass('active');
-		notmain=false;
+		notIndexPage=false;
 		blinkID=null;
-		printime();
+		printTime();
 		table(true);
 		$(".copyrt-yr").text(new Date().getFullYear());
 	});
@@ -251,7 +260,7 @@ function pdfpage() {
 		$('#content').html($('#pdf-tpl').html());
 		$('li.active').removeClass('active');
 		$("#pdflink").parent().addClass('active');
-		notmain=true;
+		notIndexPage=true;
 		pdftable(now.getMonth());
 
 		$("#monthoption option").filter(function(){return this.value==now.getMonth();}).attr("selected", true);
@@ -283,7 +292,7 @@ function pdftable(month) {
 		row.insertCell(-1).innerHTML = custdate.getDate();
 		if((custdate.getDate() == now.getDate()) && (custdate.getMonth() == now.getMonth())) row.className="success";
 		rowabove = $(row).prev().children();
-		object = jsonstr[custdate.getMonth()][custdate.getDate()];
+		object = jsonString[custdate.getMonth()][custdate.getDate()];
 		i=1;
 
 		// Loop through current day's prayer times
@@ -317,7 +326,7 @@ function hijripage() {
 		$(this).html($('#hijri-tpl').html());
 		$('li.active').removeClass('active');
 		$("#hijrilink").parent().addClass('active');
-		notmain=true;
+		notIndexPage=true;
 		hijritable(now.getMonth());
 		$("#hijrioption option").filter(function(){return this.value==now.getMonth();}).attr("selected", true);
 		$(".copyrt-yr").text(new Date().getFullYear());
@@ -331,7 +340,7 @@ function hijritable(month) {
 	var a_names = ["Muharram", "Safar", "Rabi'ul Awwal", "Rabi'ul Akhir", "Jumadal Ula", "Jumadal Akhira", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul Qa'ada", "Dhul Hijja"];
 	var custdate = new Date(); custdate.setDate(1); custdate.setMonth(month);
 	var row, cell, iDate, spanE, spanA, cellcolor = "greencell", cellclass = "slash1";
-	var thisarabmonth = kuwaiticalendar(hijrioffset, custdate);
+	var thisarabmonth = kuwaiticalendar(hijriOffset, custdate);
 	document.getElementById("table").innerHTML="";
 	$("#tblegend").children().not(".bluecell").each(function() {
 		this.outerHTML="";
@@ -351,11 +360,11 @@ function hijritable(month) {
 	}
 
 	do {
-		iDate = kuwaiticalendar(hijrioffset, custdate);
+		iDate = kuwaiticalendar(hijriOffset, custdate);
 		if(iDate[6] != thisarabmonth[6]) { // if hijri month changes, note in legend table
 			cellcolor = "yellowcell";
 			cellclass = "slash2";
-			thisarabmonth = kuwaiticalendar(hijrioffset, custdate);
+			thisarabmonth = kuwaiticalendar(hijriOffset, custdate);
 			tblzero_cell = document.getElementById("tblegend").insertCell(-1);
 			tblzero_cell.className = cellcolor;
 			tblzero_cell.style = "white-space:nowrap;";
@@ -403,15 +412,15 @@ function calcHijri() {
 	efulldate.setDate(edate);
 	efulldate.setMonth(emonth);
 	efulldate.setFullYear(eyear);
-	var adate = kuwaiticalendar(hijrioffset, efulldate);
+	var adate = kuwaiticalendar(hijriOffset, efulldate);
 	$("#hijrioutput").html(adate[5] + " " + a_names[adate[6]] + " " + adate[7]);
 }
 
 setTimeout(function() { // update everyday
-	if(notmain) {
+	if(notIndexPage) {
 		hijripage();
 	}
-}, tomm-now);
+}, tomorrow-now);
 
 // City Change
 function citychange(option) {
@@ -419,16 +428,16 @@ function citychange(option) {
 	city = option;
 
 	$.ajaxSetup({ async: false });
-	$.getJSON(mobileweb?"../docs/"+city+".json":"docs/"+city+".json", function (result,status,xhr) {
-		jsonstr = result;
+	$.getJSON(isMobile?"../docs/"+city+".json":"docs/"+city+".json", function (result, status, xhr) {
+		jsonString = result;
 	});
 	$.ajaxSetup({ async: true });
 
-	if(mobileweb) {
-		printime();
+	if(isMobile) {
+		printTime();
 		table(true);
 	}else{
-		$("#loggedcity").html("<strong>"+ucfirst(city)+"</strong> prayer times");
+		$("#loggedcity").html("<strong>"+upperCaseFirst(city)+"</strong> prayer times");
 		indexpage();
 	}
 }

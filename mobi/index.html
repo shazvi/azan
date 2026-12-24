@@ -27,7 +27,7 @@
 			<div id="next" class="ui-body ui-body-a ui-corner-all">
 				<h4></h4>
 				<h2></h2>
-				<h4 onclick="otheraudio.pause(); fajraudio.pause();"></h4>
+				<h4 onclick="otherAudio.pause(); fajrAudio.pause();"></h4>
 			</div>
 			<div id="azanoptions" data-role="collapsible-set" data-theme="a" data-content-theme="b">
 			    <div data-role="collapsible">
@@ -42,13 +42,13 @@
 			            </li>
 			            <li data-theme="c">
 			            	<label for="volume">Azan Volume:</label>
-							<input type="range" name="volume" id="volume" value="50" min="0" max="100" data-highlight="true" data-mini="true" onchange="otheraudio.volume=(this.value)/100; fajraudio.volume=(this.value)/100; localStorage.volume=(this.value)/100;">
+							<input type="range" name="volume" id="volume" value="50" min="0" max="100" data-highlight="true" data-mini="true" onchange="otherAudio.volume=(this.value)/100; fajrAudio.volume=(this.value)/100; localStorage.volume=(this.value)/100;">
 			            </li>
 			            <li data-theme="c">
 			            	<label for="playbtn">Azan Play/Stop:</label>
 			            	<div name="playbtn" data-role="controlgroup" data-type="horizontal" data-mini="true">
-								<a href="#" data-role="button" onclick="if(otheraudio.readyState==4)otheraudio.currentTime=0; otheraudio.play();">Play</a>
-								<a href="#" data-role="button" onclick="otheraudio.pause(); fajraudio.pause();">Stop</a>
+								<a href="#" data-role="button" onclick="if(otherAudio.readyState==4)otherAudio.currentTime=0; otherAudio.play();">Play</a>
+								<a href="#" data-role="button" onclick="otherAudio.pause(); fajrAudio.pause();">Stop</a>
 							</div>
 			            </li>
 			            <li data-theme="c">
