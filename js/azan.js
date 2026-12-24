@@ -3,7 +3,6 @@
 [tweet at azan time]http://blog.joeandrieu.com/2012/01/30/the-worlds-simplest-autotweeter-in-node-js/
 Adding new locations manually:- add json file to docs folder, insert option in index.html select dropdown(desktop & mobi).
 
-TODO: remove progress bar and all its related code (this was always pointless)
 todo: remove mobile page, make main page mobile responsive
 todo: rewrite app in react (optionally rewrite in ts)
 */
@@ -178,7 +177,6 @@ function table(navigated) {
 							// If prayer is in 20 minutes
 							if (diff < 1200 && blinkID === null) {
 								$("#next").addClass("blink");
-								$("#bar").parent().addClass("progress-danger");
 								if (blink_on) startblink();
 							}
 
@@ -191,15 +189,6 @@ function table(navigated) {
 
 							clearBlink();
 							$("#next").removeClass("blink");
-							$("#bar").parent().removeClass("progress-danger");
-						}
-						if (!notIndexPage) { // Calculate Progress Bar
-							var prevprayer = new Date(); // Time of previous prayer
-							prevprayer.setHours(hr24(document.getElementById((i == 1) ? 1 : 2).children[(i == 1) ? 6 : i - 1].innerHTML)[0]);
-							prevprayer.setMinutes(hr24(document.getElementById((i == 1) ? 1 : 2).children[(i == 1) ? 6 : i - 1].innerHTML)[1]);
-							if (i == 1) prevprayer.setDate(prevprayer.getDate() - 1);
-							var barsize = 100 - (Math.round((diff / ((prayerTime - prevprayer) / 1000)) * 100));
-							$("#bar").width(barsize + "%");
 						}
 						done = true;
 
@@ -215,13 +204,6 @@ function table(navigated) {
 						$("#next").html("Coming up: " + azantext.replace("\n", " "));
 						$("#title").html("Azan: " + azantext.replace("\n", " "));
 
-						if (!notIndexPage) { // Calculate Progress Bar
-							var prevprayer = new Date(); // Time of previous prayer
-							prevprayer.setHours(hr24(document.getElementById(2).children[6].innerHTML)[0]);
-							prevprayer.setMinutes(hr24(document.getElementById(2).children[6].innerHTML)[1]);
-							var barsize = 100 - (Math.round((diff / ((prayerTime - prevprayer) / 1000)) * 100));
-							$("#bar").width(barsize + "%");
-						}
 						done = true;
 					}
 
